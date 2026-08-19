@@ -1,0 +1,19 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv
+venv/
+ENV/
+
+# Database files
+*.db
+*.sqlite3
+
+# Env vars
+.env
+
+# Media uploads
+audio/uploads/
