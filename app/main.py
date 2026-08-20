@@ -4,6 +4,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from typing import Optional
 
 from app.database import Base, engine, get_db
 from app.models import Person, AudioSubmission
@@ -24,6 +26,11 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.mount("/audio", StaticFiles(directory="audio"), name="audio")
 
 templates = Jinja2Templates(directory="app/templates")
+
+class PersonCheckRequest(BaseModel):
+    name: Optional[str] = ""
+    email: Optional[str] = ""
+    phone: Optional[str] = ""
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
@@ -116,3 +123,31 @@ async def submit_audio(
 async def list_submissions(request: Request, db: Session = Depends(get_db)):
     submissions = db.query(AudioSubmission).order_by(AudioSubmission.created_at.desc()).all()
     return templates.TemplateResponse(request=request, name="submissions.html", context={"submissions": submissions})
+
+@app.post("/api/check-duplicate")
+async def check_duplicate(payload: PersonCheckRequest, db: Session = Depends(get_db)):
+    norm_name = normalize_name(payload.name) if payload.name else ""
+    norm_phone = normalize_phone(payload.phone) if payload.phone else ""
+    norm_email = normalize_email(payload.email) if payload.email else ""
+    
+    if not norm_name and not norm_phone and not norm_email:
+        return {"is_duplicate": False, "message": "No identifiable fields provided."}
+        
+    current_entity = {'name': norm_name, 'phone': norm_phone, 'email': norm_email}
+    existing_persons = db.query(Person).all()
+    
+    for ep in existing_persons:
+        ep_dict = {
+            'name': normalize_name(ep.name),
+            'email': normalize_email(ep.email),
+            'phone': normalize_phone(ep.phone)
+        }
+        if determine_match(current_entity, ep_dict):
+            return {
+                "is_duplicate": True, 
+                "person_id": ep.id, 
+                "matched_name": ep.name,
+                "message": f"Duplicate found: ID {ep.id} ({ep.name})"
+            }
+            
+    return {"is_duplicate": False, "message": "No duplicates found."}

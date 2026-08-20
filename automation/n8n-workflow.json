@@ -1,0 +1,151 @@
+{
+  "name": "ConsultBae Duplicate Detection",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "consultbae-new-csv-row",
+        "options": {}
+      },
+      "id": "e0e37dfc-6194-4f40-8438-fb1c80f682d3",
+      "name": "Webhook (Receive CSV Row)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "9b9ea296-6512-4299-8cfb-6d8ec5a91f42"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/check-duplicate",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.body.name }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.body.phone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23d1d1f0-10df-48e0-a75e-3ed1cb5f3b7f",
+      "name": "Check Database API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_duplicate }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "fb1d39b8-17a4-4f9e-af58-45e3c1a3b836",
+      "name": "If Duplicate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        690,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "data-alerts",
+        "text": "=🚨 Duplicate Person Detected! \nIncoming Name: {{ $('Webhook (Receive CSV Row)').item.json.body.name }}\nIncoming Phone: {{ $('Webhook (Receive CSV Row)').item.json.body.phone }}\n\nMatched with existing ID: {{ $json.person_id }} ({{ $json.matched_name }})",
+        "otherOptions": {}
+      },
+      "id": "a90df28c-02cf-4b71-897b-9c60e36c4b22",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.1,
+      "position": [
+        910,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0df62df2-132d-4876-8f3e-56f8f172cfcc",
+      "name": "No Action (Unique Person)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        910,
+        420
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook (Receive CSV Row)": {
+      "main": [
+        [
+          {
+            "node": "Check Database API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Database API": {
+      "main": [
+        [
+          {
+            "node": "If Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Action (Unique Person)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f7ab07fb-b14e-41cf-8386-8d1f855d48be",
+  "id": "n8n-consultbae-001",
+  "meta": {
+    "instanceId": "651a2d59302636a0ed7ec2cf4bc4e08cfdb87f8b2c4ffbb8c3ccdbcc0172e2cf"
+  },
+  "tags": []
+}

@@ -26,3 +26,9 @@ This file tracks the brief updates and changes made during our chats.
   - Implemented `app/services/audio.py` for metadata extraction (duration, sample rate, bitrate, loudness) using pydub/librosa.
   - Created `app/main.py` with FastAPI endpoints for audio upload and listing.
   - Built frontend templates (`index.html`, `submissions.html`) with a premium glassmorphic dark mode aesthetic using vanilla CSS.
+
+## 2026-08-20: No-Code Automation
+- **Discussion**: Proceeded to Step 4.
+- **Changes**:
+  - Added a `/api/check-duplicate` endpoint to FastAPI to support the webhook lookup.
+  - Built `automation/n8n-workflow.json` to receive a new CSV row via webhook, query the API, and conditionally trigger an alert if the person is a duplicate.
