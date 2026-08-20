@@ -64,7 +64,7 @@ async def submit_audio(
             request=request, 
             name="index.html", 
             context={
-                "error_message": "Failed to extract metadata. If you uploaded an MP3 or MPEG, FFmpeg must be installed on your system. Please install FFmpeg or try uploading a .wav file instead."
+                "error_message": "This format is not allowed. Please upload a .wav file."
             }
         )
 
