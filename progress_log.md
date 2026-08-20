@@ -9,3 +9,13 @@ This file tracks the brief updates and changes made during our chats.
   - Created this `progress_log.md` file to track future updates.
   - Initialized the project structure with `requirements.txt`, `.gitignore`, and the database models (`app/database.py`, `app/models.py`).
   - Initialized a Git repository to begin tracking incremental commits.
+  - Linked GitHub repository and pushed initial commit.
+
+## 2026-08-20: Data Ingestion & Entity Resolution
+- **Discussion**: Proceeded to Step 2.
+- **Changes**:
+  - Installed Python dependencies via venv.
+  - Inspected the raw data files (`source1_naukri_applicants.csv`, `source2_gig_workers.csv`, `source3_cbnexus_contacts.csv`).
+  - Created `docs/data-quality.md` highlighting formatting issues, missing values, and corrupted rows.
+  - Wrote normalization rules in `app/services/matching.py`.
+  - Built `app/services/ingestion.py` and `scripts/ingest.py` to populate SQLite database with canonical persons and raw source provenance.
