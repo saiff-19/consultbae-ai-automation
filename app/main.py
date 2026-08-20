@@ -27,10 +27,11 @@ templates = Jinja2Templates(directory="app/templates")
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html", context={})
 
 @app.post("/submit")
 async def submit_audio(
+    request: Request,
     name: str = Form(...),
     phone: str = Form(...),
     audio_file: UploadFile = File(...),
@@ -59,7 +60,13 @@ async def submit_audio(
         # Handle extraction failure gracefully, maybe delete the bad file
         if os.path.exists(file_path):
             os.remove(file_path)
-        raise HTTPException(status_code=422, detail="Failed to process audio file. Ensure it is a valid audio format.")
+        return templates.TemplateResponse(
+            request=request, 
+            name="index.html", 
+            context={
+                "error_message": "Failed to extract metadata. If you uploaded an MP3 or MPEG, FFmpeg must be installed on your system. Please install FFmpeg or try uploading a .wav file instead."
+            }
+        )
 
     # 4. Resolve Person
     current_entity = {'name': norm_name, 'phone': norm_phone, 'email': ''}
@@ -108,4 +115,4 @@ async def submit_audio(
 @app.get("/submissions", response_class=HTMLResponse)
 async def list_submissions(request: Request, db: Session = Depends(get_db)):
     submissions = db.query(AudioSubmission).order_by(AudioSubmission.created_at.desc()).all()
-    return templates.TemplateResponse("submissions.html", {"request": request, "submissions": submissions})
+    return templates.TemplateResponse(request=request, name="submissions.html", context={"submissions": submissions})

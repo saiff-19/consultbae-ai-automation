@@ -22,6 +22,13 @@
       <h2>Audio Collection</h2>
       <p class="subtitle">Please provide your details and upload your recording.</p>
       
+      {% if error_message %}
+      <div style="background: rgba(248, 113, 113, 0.2); border: 1px solid #f87171; color: #fca5a5; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+        {{ error_message }}
+      </div>
+      {% endif %}
+      
+
       <form action="/submit" method="POST" enctype="multipart/form-data">
         <div class="form-group">
           <label for="name">Worker Name</label>
