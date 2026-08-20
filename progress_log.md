@@ -32,3 +32,9 @@ This file tracks the brief updates and changes made during our chats.
 - **Changes**:
   - Added a `/api/check-duplicate` endpoint to FastAPI to support the webhook lookup.
   - Built `automation/n8n-workflow.json` to receive a new CSV row via webhook, query the API, and conditionally trigger an alert if the person is a duplicate.
+
+## 2026-08-20: Final Documentation & Completion
+- **Discussion**: Completed README constraints.
+- **Changes**:
+  - Overhauled `README.md` to include Setup Instructions, Architecture, Data Matching Strategy, Stuck Log, and Scalability Analysis.
+  - Pushed final commits. Project is 100% complete based on ConsultBae requirements.
