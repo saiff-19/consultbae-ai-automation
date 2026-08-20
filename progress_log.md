@@ -19,3 +19,10 @@ This file tracks the brief updates and changes made during our chats.
   - Created `docs/data-quality.md` highlighting formatting issues, missing values, and corrupted rows.
   - Wrote normalization rules in `app/services/matching.py`.
   - Built `app/services/ingestion.py` and `scripts/ingest.py` to populate SQLite database with canonical persons and raw source provenance.
+
+## 2026-08-20: Audio Application
+- **Discussion**: Proceeded to Step 3.
+- **Changes**:
+  - Implemented `app/services/audio.py` for metadata extraction (duration, sample rate, bitrate, loudness) using pydub/librosa.
+  - Created `app/main.py` with FastAPI endpoints for audio upload and listing.
+  - Built frontend templates (`index.html`, `submissions.html`) with a premium glassmorphic dark mode aesthetic using vanilla CSS.

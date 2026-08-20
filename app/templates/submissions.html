@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Submissions - ConsultBae</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <header>
+    <h1>ConsultBae Audio</h1>
+    <nav>
+      <a href="/">Submit Audio</a>
+      <a href="/submissions">Review Submissions</a>
+    </nav>
+  </header>
+
+  <main style="padding-top: 2rem;">
+    <div class="glass-card wide">
+      <h2>Submission Listing</h2>
+      <p class="subtitle">Review collected audio and extracted metadata.</p>
+      
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Worker</th>
+              <th>Phone</th>
+              <th>Audio</th>
+              <th>Duration (s)</th>
+              <th>Sample Rate (kHz)</th>
+              <th>Bitrate (kbps)</th>
+              <th>Loudness (dB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in submissions %}
+            <tr>
+              <td><strong>{{ sub.person.name.title() if sub.person.name else 'Unknown' }}</strong></td>
+              <td><span class="badge">{{ sub.person.phone }}</span></td>
+              <td>
+                <audio controls>
+                  <source src="/{{ sub.file_path.replace('\\', '/') }}" type="audio/wav">
+                  Your browser does not support the audio element.
+                </audio>
+              </td>
+              <td>{{ "%.2f"|format(sub.duration_seconds) if sub.duration_seconds else 'N/A' }}</td>
+              <td>{{ "%.1f"|format(sub.sample_rate_khz) if sub.sample_rate_khz else 'N/A' }}</td>
+              <td>{{ "%.0f"|format(sub.bitrate_kbps) if sub.bitrate_kbps else 'N/A' }}</td>
+              <td>
+                {% if sub.loudness_db %}
+                  <span style="color: {% if sub.loudness_db > -5 %}#f87171{% elif sub.loudness_db < -50 %}#fbbf24{% else %}#34d399{% endif %}">
+                    {{ "%.1f"|format(sub.loudness_db) }}
+                  </span>
+                {% else %}
+                  N/A
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                No submissions found.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>
